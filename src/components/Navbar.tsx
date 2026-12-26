@@ -58,7 +58,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="h-16 flex items-center justify-between gap-3">
           {/* Logo & Clinical Branding */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-600 text-white shadow-md shadow-blue-500/20 shrink-0">
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#F5EFE2] text-[#141414] border border-[#E4DAC6] shadow-xs shrink-0">
               <Scale className="w-5 h-5" />
             </div>
             <div className="min-w-0">
