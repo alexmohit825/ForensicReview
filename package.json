@@ -8,9 +8,13 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "fetch:pdfium": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fetch-pdfium.ps1",
+    "tauri:dev": "npx --yes @tauri-apps/cli@2 dev",
+    "tauri:build": "npm run fetch:pdfium && npx --yes @tauri-apps/cli@2 build"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.48.0",
     "pdfjs-dist": "^3.11.174",

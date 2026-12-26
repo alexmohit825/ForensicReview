@@ -14,8 +14,9 @@ import {
   Scale,
   Award
 } from 'lucide-react';
-import { MedicolegalCaseAnalysis, ExpertRole, DepositionAttackAngle, CaseSpecificQnA } from '../types/medicolegal';
+import { MedicolegalCaseAnalysis, ExpertRole, CaseSpecificQnA } from '../types/medicolegal';
 import { askDepositionQuestionWithGemini, getSavedGeminiApiKey } from '../services/geminiService';
+import { isNativeDesktop, nativeAskDepositionQuestion } from '../utils/nativeBridge';
 
 interface Deliverable6DepositionPrepProps {
   caseData: MedicolegalCaseAnalysis;
@@ -60,8 +61,14 @@ export const Deliverable6DepositionPrep: React.FC<Deliverable6DepositionPrepProp
     if (e) e.preventDefault();
     if (!customQuestion.trim()) return;
 
-    const apiKey = getSavedGeminiApiKey();
-    if (!apiKey) {
+    const nativeMode = isNativeDesktop();
+    if (!nativeMode) {
+      const apiKey = getSavedGeminiApiKey();
+      if (!apiKey) {
+        onOpenApiKeyModal();
+        return;
+      }
+    } else if (!hasApiKey) {
       onOpenApiKeyModal();
       return;
     }
@@ -70,12 +77,14 @@ export const Deliverable6DepositionPrep: React.FC<Deliverable6DepositionPrepProp
     setQueryError('');
 
     try {
-      const result = await askDepositionQuestionWithGemini(
-        customQuestion.trim(),
-        selectedRole,
-        caseData,
-        apiKey
-      );
+      const result = nativeMode
+        ? await nativeAskDepositionQuestion(customQuestion.trim(), selectedRole, caseData)
+        : await askDepositionQuestionWithGemini(
+            customQuestion.trim(),
+            selectedRole,
+            caseData,
+            getSavedGeminiApiKey()
+          );
 
       const newQnA: CaseSpecificQnA = {
         id: `qna-${Date.now()}`,

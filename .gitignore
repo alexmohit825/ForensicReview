@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-win
+src-tauri/target
+src-tauri/resources/pdfium.dll
 *.local
 __pycache__/
 *.py[cod]

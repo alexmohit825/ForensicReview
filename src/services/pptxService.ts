@@ -1,7 +1,8 @@
 import pptxgenjs from 'pptxgenjs';
 import { MedicolegalCaseAnalysis } from '../types/medicolegal';
+import { isNativeDesktop, nativeSaveBinaryExport } from '../utils/nativeBridge';
 
-export async function exportCaseToPowerPoint(caseData: MedicolegalCaseAnalysis): Promise<string> {
+export async function exportCaseToPowerPoint(caseData: MedicolegalCaseAnalysis): Promise<string | null> {
   const pptx = new pptxgenjs();
   pptx.layout = 'LAYOUT_16x9';
 
@@ -271,7 +272,20 @@ export async function exportCaseToPowerPoint(caseData: MedicolegalCaseAnalysis):
     });
   });
 
-  const fileName = `ForensicReview_${caseData.patientInfo.patientName.replace(/\s+/g, '_')}_Presentation.pptx`;
+  const safeName = (caseData.patientInfo.patientName || 'Case').replace(/[^a-zA-Z0-9_-]+/g, '_');
+  const fileName = `ForensicReview_${safeName}_Presentation.pptx`;
+
+  if (isNativeDesktop()) {
+    const raw = (await pptx.write({ outputType: 'uint8array' })) as Uint8Array;
+    const savedPath = await nativeSaveBinaryExport(
+      fileName,
+      'Microsoft PowerPoint Presentation',
+      ['pptx'],
+      raw
+    );
+    return savedPath;
+  }
+
   await pptx.writeFile({ fileName });
   return fileName;
 }

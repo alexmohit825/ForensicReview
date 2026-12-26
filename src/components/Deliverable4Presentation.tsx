@@ -17,12 +17,22 @@ export const Deliverable4Presentation: React.FC<Deliverable4PresentationProps> =
 
   const activeSlide = slides[currentSlideIndex] || slides[0];
 
+  if (!activeSlide) {
+    return (
+      <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+        Generating courtroom PowerPoint exhibit slides in parallel Wave 2...
+      </div>
+    );
+  }
+
   const handleDownloadPptx = async () => {
     try {
       setIsExporting(true);
-      const fileName = await exportCaseToPowerPoint(caseData);
-      setExportedFileName(fileName);
-      setTimeout(() => setExportedFileName(null), 5000);
+      const savedPath = await exportCaseToPowerPoint(caseData);
+      if (savedPath) {
+        setExportedFileName(savedPath);
+        setTimeout(() => setExportedFileName(null), 6000);
+      }
     } catch (err) {
       console.error('Failed to export PPTX:', err);
     } finally {
